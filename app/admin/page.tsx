@@ -27,8 +27,8 @@ const NEXT_STATUS: Record<string, string> = {
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASS);
   const [loginError, setLoginError] = useState('');
   const [tab, setTab] = useState<Tab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
