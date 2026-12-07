@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Header from '../../components/Header';
 import { Logo } from '../../components/Logo';
-import { ORDER_STAGES, PRODUCTS, STOCK_LABEL, formatGHS } from '../../lib/data';
+import { FASHION_CATEGORIES, ORDER_STAGES, PRODUCTS, STOCK_LABEL, formatGHS, getProduct } from '../../lib/data';
 import {
   Order,
   advanceOrder,
@@ -194,6 +194,77 @@ export default function AdminPage() {
               <b>{cancelledCount}</b>
             </div>
           </div>
+        </div>
+
+        <div className="panel" style={{ marginBottom: 16 }}>
+          <h2>Top pieces — most reviewed</h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Ranked by review count from the catalogue (sample data, not sales).
+          </p>
+          <div className="chart">
+            {[...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 5).map((p) => (
+              <div className="chart-row" key={p.id}>
+                <span>{p.name}</span>
+                <span className="bar-track">
+                  <span
+                    className="bar-fill"
+                    style={{ display: 'block', width: `${Math.round((p.reviews / Math.max(...PRODUCTS.map((x) => x.reviews))) * 100)}%` }}
+                  />
+                </span>
+                <b>{p.reviews} reviews</b>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel" style={{ marginBottom: 16 }}>
+          <h2>Revenue by category</h2>
+          {orders.length === 0 ? (
+            <p className="muted">
+              No orders yet in this browser — revenue by category will appear here
+              once demo orders are placed. Nothing is invented for this chart.
+            </p>
+          ) : (
+            <div className="chart">
+              {FASHION_CATEGORIES.map((c) => {
+                const total = orders.reduce(
+                  (n, o) =>
+                    n +
+                    o.items.reduce((m, i) => {
+                      const p = getProduct(i.productId);
+                      return p && p.category === c ? m + i.price * i.qty : m;
+                    }, 0),
+                  0,
+                );
+                const max = Math.max(
+                  1,
+                  ...FASHION_CATEGORIES.map((cc) =>
+                    orders.reduce(
+                      (n, o) =>
+                        n +
+                        o.items.reduce((m, i) => {
+                          const p = getProduct(i.productId);
+                          return p && p.category === cc ? m + i.price * i.qty : m;
+                        }, 0),
+                      0,
+                    ),
+                  ),
+                );
+                return (
+                  <div className="chart-row" key={c}>
+                    <span>{c}</span>
+                    <span className="bar-track">
+                      <span
+                        className="bar-fill"
+                        style={{ display: 'block', width: `${Math.round((total / max) * 100)}%` }}
+                      />
+                    </span>
+                    <b>{formatGHS(total)}</b>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="tabs">
