@@ -37,20 +37,8 @@ export interface Order {
   statusLog: { status: OrderStatus; at: string }[];
 }
 
-export interface QuoteRequest {
-  id: string;
-  productId: string;
-  productName: string;
-  qty: string;
-  name: string;
-  phone: string;
-  note: string;
-  createdAt: string;
-}
-
 const CART_KEY = 'adom-cart';
 const ORDERS_KEY = 'adom-orders';
-const QUOTES_KEY = 'adom-quotes';
 const WAITLIST_KEY = 'adom-waitlist';
 
 function read<T>(key: string, fallback: T): T {
@@ -140,19 +128,6 @@ export function cancelOrder(id: string) {
   advanceOrder(id, 'Cancelled');
 }
 
-// ---- Quote requests (bulk) ----
-export function loadQuotes(): QuoteRequest[] {
-  return read<QuoteRequest[]>(QUOTES_KEY, []);
-}
-
-export function addQuote(q: Omit<QuoteRequest, 'id' | 'createdAt'>): QuoteRequest {
-  const quotes = loadQuotes();
-  const full: QuoteRequest = { ...q, id: 'qt-' + Date.now(), createdAt: new Date().toISOString() };
-  quotes.unshift(full);
-  write(QUOTES_KEY, quotes);
-  return full;
-}
-
 // ---- Waitlist ----
 export function loadWaitlist(): string[] {
   return read<string[]>(WAITLIST_KEY, []);
@@ -162,6 +137,26 @@ export function joinWaitlist(productId: string) {
   const list = loadWaitlist();
   if (!list.includes(productId)) list.push(productId);
   write(WAITLIST_KEY, list);
+}
+
+// ---- Wishlist ----
+const WISHLIST_KEY = 'adom-wishlist';
+
+export function loadWishlist(): string[] {
+  return read<string[]>(WISHLIST_KEY, []);
+}
+
+export function isWishlisted(productId: string): boolean {
+  return loadWishlist().includes(productId);
+}
+
+export function toggleWishlist(productId: string): boolean {
+  const list = loadWishlist();
+  const i = list.indexOf(productId);
+  if (i >= 0) list.splice(i, 1);
+  else list.push(productId);
+  write(WISHLIST_KEY, list);
+  return i < 0;
 }
 
 // ---- WhatsApp ----

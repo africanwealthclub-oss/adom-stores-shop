@@ -7,10 +7,8 @@ import { Logo } from '../../components/Logo';
 import { ORDER_STAGES, PRODUCTS, STOCK_LABEL, formatGHS } from '../../lib/data';
 import {
   Order,
-  QuoteRequest,
   advanceOrder,
   loadOrders,
-  loadQuotes,
   orderWaMessage,
   waLink,
 } from '../../lib/store';
@@ -18,7 +16,7 @@ import {
 const DEMO_EMAIL = 'demo@adomstores.com';
 const DEMO_PASS = 'demo123';
 
-type Tab = 'orders' | 'products' | 'customers' | 'quotes';
+type Tab = 'orders' | 'products' | 'customers';
 
 const NEXT_STATUS: Record<string, string> = {
   Received: 'Packed',
@@ -33,14 +31,12 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
   const [tab, setTab] = useState<Tab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
-  const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
   const [orderQuery, setOrderQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
 
   useEffect(() => {
     const load = () => {
       setOrders(loadOrders());
-      setQuotes(loadQuotes());
     };
     load();
     window.addEventListener('adom-store', load);
@@ -146,8 +142,7 @@ export default function AdminPage() {
         <h1 className="page-title">Adom Stores — admin</h1>
         <p className="page-sub">
           {orders.length} order(s) · {openOrders.length} still open ·{' '}
-          {formatGHS(revenue)} in orders (sample data) · {quotes.length} bulk quote
-          request(s)
+          {formatGHS(revenue)} in orders (sample data)
         </p>
 
         <div className="kpi-grid">
@@ -167,9 +162,9 @@ export default function AdminPage() {
             <div className="kpi-sub">Average order {formatGHS(avgOrder)}</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Bulk quote requests</div>
-            <div className="kpi-value">{quotes.length}</div>
-            <div className="kpi-sub">Trade pricing to confirm</div>
+            <div className="kpi-label">Pieces on sale</div>
+            <div className="kpi-value">{PRODUCTS.filter((p) => p.compareAt).length}</div>
+            <div className="kpi-sub">{PRODUCTS.filter((p) => p.stock === 'low' || p.stock === 'out').length} low or out of stock</div>
           </div>
         </div>
 
@@ -210,9 +205,6 @@ export default function AdminPage() {
           </button>
           <button className={tab === 'customers' ? 'active' : ''} onClick={() => setTab('customers')}>
             Customers ({customers.length})
-          </button>
-          <button className={tab === 'quotes' ? 'active' : ''} onClick={() => setTab('quotes')}>
-            Quote requests ({quotes.length})
           </button>
         </div>
 
@@ -359,10 +351,10 @@ export default function AdminPage() {
                 <thead>
                   <tr>
                     <th>Product</th>
-                    <th>Department</th>
+                    <th>Creator</th>
                     <th>Price</th>
                     <th>Stock</th>
-                    <th>Bulk quote</th>
+                    <th>Rating</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -375,7 +367,7 @@ export default function AdminPage() {
                         <br />
                         <span className="muted">{p.category}</span>
                       </td>
-                      <td>{p.dept === 'materials' ? 'Building Materials' : 'Fashion'}</td>
+                      <td>{p.creator}</td>
                       <td>
                         <b>{formatGHS(p.price)}</b> <span className="muted">{p.unit}</span>
                       </td>
@@ -389,7 +381,9 @@ export default function AdminPage() {
                           {STOCK_LABEL[p.stock]}
                         </span>
                       </td>
-                      <td>{p.bulkQuote ? 'Yes' : '—'}</td>
+                      <td>
+                        ★ {p.rating.toFixed(1)} ({p.reviews})
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -441,53 +435,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {tab === 'quotes' && (
-          <div className="panel">
-            {quotes.length === 0 ? (
-              <p className="muted">
-                No bulk quote requests yet. They arrive here when a customer taps
-                “Request a bulk quote” on a building-materials product page.
-              </p>
-            ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Product</th>
-                      <th>Quantity</th>
-                      <th>Customer</th>
-                      <th>When</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {quotes.map((q) => (
-                      <tr key={q.id}>
-                        <td>
-                          <b>{q.productName}</b>
-                        </td>
-                        <td>{q.qty}</td>
-                        <td>
-                          {q.name}
-                          <br />
-                          <span className="muted">{q.phone}</span>
-                        </td>
-                        <td>
-                          {new Date(q.createdAt).toLocaleString('en-GH', {
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-      </main>
+              </main>
     </>
   );
 }

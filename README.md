@@ -1,13 +1,15 @@
-# Adom Stores — Accra (SAMPLE online shop demo)
+# Adom Stores — Accra (SAMPLE African fashion boutique demo)
 
-A generic online shop demo for building-materials suppliers & fashion
-boutiques in Ghana — built for a Nosyra Digital Loom video. **All data is
-sample data. This is not a real shop.**
+A sample African fashion e-commerce boutique demo for Ghana — built for a
+Nosyra Digital Loom video. **All data is sample data. This is not a real shop.**
+Rebuilt from scratch Dec 2026 (FigCraft design in `design/adom.figcraft`):
+fashion only — no construction materials anywhere.
 
-- Two departments: Building Materials + Fashion
-- Searchable catalogue with prices in cedis, stock status, filters
-- Product pages with variants, quantity, delivery estimate, Add to Cart,
-  Order on WhatsApp, and "Request a bulk quote" on materials
+- 20 fashion products: Ankara dresses, Kente, smocks, fabrics, headwraps, men's wear, accessories
+- Named creators per product, fabric names in titles, size guide, fabric & care details
+- Searchable catalogue with prices in cedis, stock status, filters (category, size, fabric, price, sort)
+- Product pages with gallery, variants, quantity, delivery estimate, Add to Bag,
+  Order on WhatsApp, wishlist, reviews
 - Cart + checkout (MoMo / pay on delivery / pay in store), order number +
   tracking link
 - Order tracking: Received → Packed → Out for delivery → Delivered

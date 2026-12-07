@@ -1,7 +1,7 @@
 # Adom Stores — Brand Spec
 
-Sample/demo online shop, Accra. Building materials + fashion, one shop.
-**Positioning: fresh, dependable everyday commerce.** The shop next door, online:
+Sample/demo online shop, Accra. African fashion boutique, one shop.
+**Positioning: fresh, dependable everyday fashion.** The boutique next door, online:
 see the price, check the stock, order in minutes. Nothing fancy, everything reliable.
 
 ## Logo
@@ -11,9 +11,8 @@ see the price, check the stock, order in minutes. Nothing fancy, everything reli
 anchor: it is the one element that must look the same everywhere.
 
 **The mark.** A deep-green rounded square carrying a custom-drawn "A". The A is
-built from two strokes, and its crossbar is a small roof peak — the shop sells
-building materials for the house, and the roof is the hook that makes the mark
-Adom's instead of a generic letter badge. Never redraw the A as a font letter,
+built from two strokes, and its crossbar is a small roof peak — the roof is
+the hook that makes the mark Adom's instead of a generic letter badge. Never redraw the A as a font letter,
 never put it in a plain coloured rectangle, never stretch or recolour it.
 
 ```svg
@@ -105,10 +104,10 @@ a brand deck. Short sentences, plain verbs, prices up front.
   fresh stock, ready in 1 hour, pay on delivery.
 - Words it never uses: luxury, premium, exclusive, curated, posh, amazing,
   unbelievable, seamless, elevate, "best ever" hype.
-- "Best price" is allowed only as a concrete value promise (bulk quotes), never
+- "Best price" is allowed only as a concrete value promise (sale prices), never
   as decoration.
-- Buttons say what happens: "Add to cart", "Shop materials", "Request a bulk
-  quote", "Track your order". No clever CTAs.
+- Buttons say what happens: "Add to bag", "Shop New In", "Shop the Look",
+  "Track your order". No clever CTAs.
 - "We" in customer-facing copy; never ask the customer for their logo or colours.
 
 ## Usage rules

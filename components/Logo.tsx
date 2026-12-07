@@ -5,8 +5,8 @@
  *
  * The mark: a deep-green rounded square carrying a custom-drawn "A".
  * The A is built from two strokes, and its crossbar is a small roof peak —
- * the shop sells building materials for the house, and the roof is the
- * recognition hook that makes the mark Adom's, not a generic letter badge.
+ * the roof is the recognition hook that makes the mark Adom's, not a
+ * generic letter badge. (Adom is now a fashion boutique; the mark is kept.)
  *
  * Variants:
  * - light: green badge + white A — for white / cream backgrounds.

@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Adom · Light */
+@theme static {
+  --color-brand: #1B5E3B;
+  --color-brand-deep: #0E3B22;
+  --color-cream: #FAF7F2;
+  --color-ink: #1C1A17;
+  --color-muted: #5F594F;
+  --color-line: #E7DFD3;
+  --color-amber: #C9A227;
+  --color-white: #FFFFFF;
+  --radius-card: 16px;
+}
+/* Adom · Dark */
+[data-adom="Dark"] {
+  --color-brand: #2F7A4E;
+  --color-brand-deep: #082A17;
+  --color-cream: #1C1A17;
+  --color-ink: #FAF7F2;
+  --color-muted: #B4A894;
+  --color-line: #4A443C;
+  --color-amber: #E3C65C;
+  --color-white: #1C1A17;
+  --radius-card: 16px;
+}
