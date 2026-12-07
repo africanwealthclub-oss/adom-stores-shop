@@ -12,6 +12,7 @@ import {
   waLink,
 } from '../lib/store';
 import CheckoutForm from './CheckoutForm';
+import { LogoMark } from './Logo';
 
 type Step = 'cart' | 'checkout' | 'done';
 
@@ -67,11 +68,14 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
       <div className="drawer-backdrop" onClick={handleClose} aria-hidden="true" />
       <aside className="drawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
         <div className="drawer-head">
-          <h2>
-            {step === 'cart' && `Your cart (${lines.length})`}
-            {step === 'checkout' && 'Checkout'}
-            {step === 'done' && 'Order placed'}
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <LogoMark size={30} />
+            <h2>
+              {step === 'cart' && `Your cart (${lines.length})`}
+              {step === 'checkout' && 'Checkout'}
+              {step === 'done' && 'Order placed'}
+            </h2>
+          </div>
           <button
             ref={closeBtnRef}
             className="icon-btn"

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Header from '../components/Header';
 import ProductCard from '../components/ProductCard';
+import { Logo } from '../components/Logo';
 import {
   PRODUCTS,
   MATERIAL_CATEGORIES,
@@ -281,10 +282,17 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="footer">
-          <b>Adom Stores — Accra (SAMPLE demo).</b> Osu, Accra · WhatsApp +233 24 000 0000
-          (sample number) · Prices in Ghana cedis. ·{' '}
-          <Link href="/admin">Demo admin</Link> · <Link href="/customer">Demo customer</Link>
+        <footer className="footer footer-dark">
+          <div className="footer-brand">
+            <Logo variant="dark" />
+          </div>
+          <p>
+            <b>Adom Stores — Accra (SAMPLE demo).</b> Osu, Accra · WhatsApp +233 24 000 0000
+            (sample number) · Prices in Ghana cedis.
+          </p>
+          <p>
+            <Link href="/admin">Demo admin</Link> · <Link href="/customer">Demo customer</Link>
+          </p>
         </footer>
       </main>
     </>

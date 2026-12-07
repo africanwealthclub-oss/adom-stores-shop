@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cartCount } from '../lib/store';
 import CartDrawer from './CartDrawer';
+import { Logo } from './Logo';
 
 export default function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const [count, setCount] = useState(0);
@@ -40,13 +41,8 @@ export default function Header({ onSearch }: { onSearch?: (q: string) => void })
     <>
       <header className="site-header">
         <div className="wrap">
-          <Link href="/" className="logo" aria-label="Adom Stores — home">
-            <span className="logo-mark" aria-hidden="true">
-              A
-            </span>
-            <span className="logo-word">
-              Adom<span>.</span>
-            </span>
+          <Link href="/" aria-label="Adom Stores — home">
+            <Logo />
           </Link>
           {pathname === '/' && (
             <div className="header-search">

@@ -16,8 +16,39 @@
   --color-brand-deep: #0e3b22;
   --color-brand-soft: #eef5ef;
   --color-brand-mid: #2f7a4e;
+  /* Green scale (500 = primary) */
+  --color-green-50: #eef5ef;
+  --color-green-100: #dceadf;
+  --color-green-200: #b7d4c0;
+  --color-green-300: #8ab89b;
+  --color-green-400: #4e9468;
+  --color-green-500: #2f7a4e;
+  --color-green-600: #1b5e3b;
+  --color-green-700: #134a2e;
+  --color-green-800: #0e3b22;
+  --color-green-900: #082a17;
+  /* Warm neutrals, tinted toward the brand green (900 = ink) */
+  --color-neutral-50: #faf8f5;
+  --color-neutral-100: #f3efe8;
+  --color-neutral-200: #e7dfd3;
+  --color-neutral-300: #d8cfc0;
+  --color-neutral-400: #b4a894;
+  --color-neutral-500: #8a7f6d;
+  --color-neutral-600: #6b655c;
+  --color-neutral-700: #4a443c;
+  --color-neutral-800: #2e2a25;
+  --color-neutral-900: #1c1a17;
+  /* Amber — badges only, never body text on white, never the logo */
+  --color-amber-50: #fdf6dd;
+  --color-amber-100: #f7e9b8;
+  --color-amber-200: #efd98a;
+  --color-amber-300: #e3c65c;
+  --color-amber-400: #c9a227;
+  --color-amber-500: #a8861f;
+  --color-amber-600: #7a5c00;
   --color-cream: #faf7f2;
   --color-cream-dark: #f0e9dc;
+  --color-cream-deep: #e7dfd3;
   --color-ink: #1c1a17;
   --color-muted: #5f594f;
   --color-line: #e7dfd3;
@@ -163,15 +194,10 @@ img { display: block; max-width: 100%; }
 }
 /* Logo mark only — never the full business name as header text */
 .logo { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-.logo-mark {
-  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-  background: var(--color-brand); color: #fff;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em;
-  box-shadow: var(--shadow-rest);
-}
 .logo-word { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
 .logo-word span { color: var(--color-brand); }
+.logo-word-dark { color: var(--color-cream); }
+.logo-word-dark span { color: var(--color-amber-300); }
 .header-search {
   flex: 1; display: flex; align-items: center; gap: 8px;
   background: var(--color-cream); border: 1px solid var(--line);
@@ -532,6 +558,15 @@ table.tbl tr:last-child td { border-bottom: 0; }
 .page-sub { color: var(--muted); margin: 0 0 14px; }
 .footer { margin: 48px 0 24px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 .footer a { color: var(--color-brand); font-weight: 700; }
+/* Deep-green footer band — carries the dark logo variant */
+.footer-dark {
+  background: var(--color-green-800); color: #ddd5c6;
+  border: 0; border-radius: var(--radius-lg); padding: 22px;
+}
+.footer-dark b { color: var(--color-cream); }
+.footer-dark a { color: var(--color-amber-300); }
+.footer-dark .footer-brand { margin-bottom: 12px; }
+.footer-dark p { margin: 4px 0; }
 .search-empty { text-align: center; padding: 36px 12px; color: var(--muted); }
 
 /* ---------- admin KPI cards + chart ---------- */

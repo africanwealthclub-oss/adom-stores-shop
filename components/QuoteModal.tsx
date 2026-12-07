@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Product, formatGHS } from '../lib/data';
 import { addQuote } from '../lib/store';
+import { LogoMark } from './Logo';
 
 /**
  * Bulk-quote modal (spring-in). Focuses the first field on open, closes on
@@ -63,12 +64,15 @@ export default function QuoteModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
-          <div>
-            <h2 id="quote-title">Request a bulk quote</h2>
-            <p className="muted" style={{ margin: '0 0 4px' }}>
-              {product.name} — {formatGHS(product.price)} {product.unit}. Prices vary by
-              quantity and transport — we confirm the best price before you commit.
-            </p>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <LogoMark size={34} />
+            <div>
+              <h2 id="quote-title">Request a bulk quote</h2>
+              <p className="muted" style={{ margin: '0 0 4px' }}>
+                {product.name} — {formatGHS(product.price)} {product.unit}. Prices vary by
+                quantity and transport — we confirm the best price before you commit.
+              </p>
+            </div>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Close bulk quote form">
             ✕

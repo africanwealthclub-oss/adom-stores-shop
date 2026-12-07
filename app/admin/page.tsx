@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Header from '../../components/Header';
+import { Logo } from '../../components/Logo';
 import { ORDER_STAGES, PRODUCTS, STOCK_LABEL, formatGHS } from '../../lib/data';
 import {
   Order,
@@ -96,7 +97,8 @@ export default function AdminPage() {
         <Header />
         <main className="wrap" id="main">
           <div className="panel login-box">
-            <h1 className="page-title" style={{ marginTop: 0 }}>Shop admin</h1>
+            <Logo />
+            <h1 className="page-title" style={{ marginTop: 14 }}>Shop admin</h1>
             <p className="page-sub">Demo login — the details are shown on this page.</p>
             <div className="demo-creds">
               <b>Demo login</b>
