@@ -452,6 +452,8 @@ img { display: block; max-width: 100%; }
 .accordion summary { padding: 12px 14px; font-weight: 700; cursor: pointer; list-style: none; }
 .accordion summary::-webkit-details-marker { display: none; }
 .accordion .acc-body { padding: 0 14px 14px; color: var(--muted); font-size: 0.92rem; }
+.accordion .acc-body p { margin: 0 0 8px; }
+.accordion .acc-body p:last-child { margin-bottom: 0; }
 .spec-table { width: 100%; border-collapse: collapse; }
 .spec-table td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
 .spec-table td:first-child { color: var(--muted); width: 40%; }
@@ -758,6 +760,9 @@ table.tbl tr:last-child td { border-bottom: 0; }
   padding: 24px 16px; font-size: 0.92rem; color: var(--muted);
 }
 @media (min-width: 820px) { .trust-strip { grid-template-columns: repeat(4, 1fr); } }
+/* Inside the PDP buybox the trust strip sits in a narrow (~half-width)
+   column: 4-up wraps every item to 3–4 lines, so keep it 2-up there. */
+.buybox .trust-strip { grid-template-columns: repeat(2, 1fr); line-height: 1.5; }
 .trust-strip b { color: var(--ink); }
 
 /* ---------- reviews / gram / newsletter ---------- */
@@ -794,6 +799,9 @@ table.tbl tr:last-child td { border-bottom: 0; }
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--color-brand-deep); color: #e7dfd3; padding: 48px 0 0; }
+/* Footer sits on deep green: the global .muted (#5f594f) is 1.82:1 here,
+   so footer muted text uses warm neutral-300 (#d8cfc0, 8.16:1). */
+.site-footer .muted { color: var(--color-neutral-300); }
 .footer-grid { display: grid; gap: 28px; padding-bottom: 32px; }
 @media (min-width: 820px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 .site-footer h3 { color: #fff; font-size: 0.9rem; margin: 0 0 12px; letter-spacing: 0.05em; text-transform: uppercase; }
@@ -803,8 +811,8 @@ table.tbl tr:last-child td { border-bottom: 0; }
 .footer-base {
   border-top: 1px solid rgba(255, 255, 255, 0.18);
   padding-top: 16px; padding-bottom: 20px;
-  display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
-  font-size: 0.82rem; color: #b4a894;
+  display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between;
+  font-size: 0.82rem; line-height: 1.6; color: #d8cfc0;
 }
 
 /* ---------- product cards (fashion) ---------- */
@@ -848,7 +856,11 @@ table.tbl tr:last-child td { border-bottom: 0; }
 
 /* ---------- PDP gallery + size guide ---------- */
 .pdp-gallery { display: flex; flex-direction: column; gap: 12px; }
-.pdp-main img { aspect-ratio: 1 / 1.05; }
+/* PDP gallery: tall 2/3 frame matches the portrait product photos, so
+   cover never crops the model's head; object-position top keeps the head
+   safe for any photo that is wider than 2/3. */
+.pdp-main { aspect-ratio: 2 / 3; }
+.pdp-main img { object-position: center top; }
 .pdp-thumbs { display: flex; gap: 10px; }
 .pdp-thumb {
   border: 2px solid var(--line); border-radius: var(--radius-sm); padding: 0; cursor: pointer;

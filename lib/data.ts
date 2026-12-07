@@ -76,7 +76,7 @@ export const PRODUCTS: Product[] = [
     tile: 'linear-gradient(135deg,#c53030,#97266d)',
     tileWord: 'DRESS',
     photo: px(32652524),
-    photo2: px(33549285),
+    photo2: px(38003156), // green Ankara dress + matching headwrap, full-length (verified HTTP 200)
   },
   {
     id: 'kente-cloth-6yd',

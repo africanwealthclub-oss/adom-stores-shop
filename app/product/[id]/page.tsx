@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '../../../components/Header';
@@ -34,15 +34,43 @@ export default function ProductPage() {
   const [wished, setWished] = useState(false);
   const [gallery, setGallery] = useState(0);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const sizeGuideRef = useRef<HTMLDivElement>(null);
+  const sizeGuideCloseRef = useRef<HTMLButtonElement>(null);
+  const sizeGuideBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Size-guide modal: close on Escape.
+  // Size-guide modal: focus trap (same pattern as the bag drawer in
+  // CartDrawer.tsx) — Tab/Shift+Tab stay inside, Esc closes, and focus
+  // returns to the "Size guide" button that opened it.
   useEffect(() => {
     if (!sizeGuideOpen) return;
+    const opener = sizeGuideBtnRef.current;
+    sizeGuideCloseRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSizeGuideOpen(false);
+      if (e.key === 'Escape') {
+        setSizeGuideOpen(false);
+        return;
+      }
+      if (e.key === 'Tab' && sizeGuideRef.current) {
+        const focusables = sizeGuideRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
   }, [sizeGuideOpen]);
 
   const selectedVariant = variant || (product?.variants?.[0] ?? 'Standard');
@@ -161,7 +189,7 @@ export default function ProductPage() {
                   ))}
                 </div>
                 {product.variantLabel === 'Size' && (
-                  <button type="button" className="link-btn" onClick={() => setSizeGuideOpen(true)}>
+                  <button type="button" className="link-btn" ref={sizeGuideBtnRef} onClick={() => setSizeGuideOpen(true)}>
                     Size guide
                   </button>
                 )}
@@ -244,9 +272,11 @@ export default function ProductPage() {
         <details className="accordion">
           <summary>Fabric &amp; care</summary>
           <div className="acc-body">
-            {product.fabric} — {product.specs.find(([k]) => k === 'Fabric' || k === 'Weave' || k === 'Material' || k === 'Beads')?.[1] ?? ''}{' '}
-            Care: {product.specs.find(([k]) => k === 'Care')?.[1] ?? 'Follow the label.'} Wash colours
-            separately, dry in the shade, and iron on the reverse side to keep the print bright.
+            <p>
+              {product.fabric} — {product.specs.find(([k]) => k === 'Fabric' || k === 'Weave' || k === 'Material' || k === 'Beads')?.[1] ?? ''}.
+              Care: {product.specs.find(([k]) => k === 'Care')?.[1] ?? 'Follow the label'}.
+            </p>
+            <p>Wash colours separately, dry in the shade, and iron on the reverse side to keep the print bright.</p>
           </div>
         </details>
         <details className="accordion">
@@ -303,10 +333,10 @@ export default function ProductPage() {
       {sizeGuideOpen && (
         <>
           <div className="drawer-backdrop" onClick={() => setSizeGuideOpen(false)} aria-hidden="true" />
-          <div className="size-guide-modal" role="dialog" aria-modal="true" aria-label="Size guide">
+          <div className="size-guide-modal" ref={sizeGuideRef} role="dialog" aria-modal="true" aria-label="Size guide">
             <div className="drawer-head">
               <h2>Size guide — women’s dresses &amp; tops</h2>
-              <button className="icon-btn" onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">✕</button>
+              <button className="icon-btn" ref={sizeGuideCloseRef} onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">✕</button>
             </div>
             <p className="muted">Measure over light clothing, tape flat. Between sizes? Take the larger one — Ankara cotton does not stretch.</p>
             <table className="spec-table">
