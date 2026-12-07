@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '../../../components/Header';
 import ProductCard from '../../../components/ProductCard';
+import QuoteModal from '../../../components/QuoteModal';
 import { getProduct, PRODUCTS, STOCK_LABEL, formatGHS, SHOP_WHATSAPP_DISPLAY } from '../../../lib/data';
 import {
   addToCart,
-  addQuote,
   joinWaitlist,
   loadWaitlist,
   productWaMessage,
@@ -23,10 +23,6 @@ export default function ProductPage() {
   const [added, setAdded] = useState(false);
   const [waitlisted, setWaitlisted] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteName, setQuoteName] = useState('');
-  const [quotePhone, setQuotePhone] = useState('');
-  const [quoteQty, setQuoteQty] = useState('');
-  const [quoteDone, setQuoteDone] = useState(false);
 
   const selectedVariant = variant || (product?.variants?.[0] ?? 'Standard');
   const related = useMemo(() => {
@@ -56,20 +52,8 @@ export default function ProductPage() {
   function handleAdd() {
     addToCart(product!.id, selectedVariant, qty);
     setAdded(true);
+    window.dispatchEvent(new Event('adom-cart-open'));
     window.setTimeout(() => setAdded(false), 2500);
-  }
-
-  function handleQuote(e: React.FormEvent) {
-    e.preventDefault();
-    addQuote({
-      productId: product!.id,
-      productName: product!.name,
-      qty: quoteQty || 'Not stated',
-      name: quoteName,
-      phone: quotePhone,
-      note: 'Bulk quote request from product page',
-    });
-    setQuoteDone(true);
   }
 
   return (
@@ -78,19 +62,18 @@ export default function ProductPage() {
         <b>SAMPLE SHOP</b> — demo product page. Prices in cedis.
       </div>
       <Header />
-      <main className="wrap">
+      <main className="wrap" id="main">
         <Link href="/" className="back-link">
           ← Back to the shop
         </Link>
         <div className="buybox">
           <div className="tile" style={{ background: product.tile }}>
-            <span className="tile-word">{product.tileWord}</span>
+            <img src={product.photo} alt={product.name} />
             <span
               className={
                 'badge ' +
                 (product.stock === 'low' ? 'low' : product.stock === 'out' ? 'out' : '')
               }
-              style={{ position: 'absolute', top: 12, left: 12 }}
             >
               {product.isNew && product.stock !== 'out' ? 'New · ' : ''}
               {STOCK_LABEL[product.stock]}
@@ -108,13 +91,14 @@ export default function ProductPage() {
 
             {product.variants && (
               <div className="variant-row">
-                <label>{product.variantLabel ?? 'Options'}</label>
-                <div className="variant-btns">
+                <label id="variant-label">{product.variantLabel ?? 'Options'}</label>
+                <div className="variant-btns" role="group" aria-labelledby="variant-label">
                   {product.variants.map((v) => (
                     <button
                       key={v}
                       className={'variant-btn' + (selectedVariant === v ? ' active' : '')}
                       onClick={() => setVariant(v)}
+                      aria-pressed={selectedVariant === v}
                     >
                       {v}
                     </button>
@@ -127,7 +111,7 @@ export default function ProductPage() {
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Quantity</span>
               <span className="qty-stepper">
                 <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                <span>{qty}</span>
+                <span aria-live="polite">{qty}</span>
                 <button onClick={() => setQty(qty + 1)} aria-label="Increase quantity">+</button>
               </span>
               <span className="muted" style={{ fontSize: '0.9rem' }}>
@@ -182,49 +166,9 @@ export default function ProductPage() {
                   <b>Buying in bulk for a project?</b> Prices vary by quantity and transport
                   — request a bulk quote and we confirm the best price before you commit.
                 </p>
-                {quoteDone ? (
-                  <p>
-                    <b>Quote requested ✓</b> We will message you with the bulk price. Your
-                    request is saved under “Quote requests” in the demo admin.
-                  </p>
-                ) : quoteOpen ? (
-                  <form onSubmit={handleQuote}>
-                    <div className="field">
-                      <label>Quantity needed</label>
-                      <input
-                        value={quoteQty}
-                        onChange={(e) => setQuoteQty(e.target.value)}
-                        placeholder="e.g. 200 bags"
-                        required
-                      />
-                    </div>
-                    <div className="field">
-                      <label>Your name</label>
-                      <input
-                        value={quoteName}
-                        onChange={(e) => setQuoteName(e.target.value)}
-                        placeholder="e.g. Ama Mensah"
-                        required
-                      />
-                    </div>
-                    <div className="field">
-                      <label>WhatsApp number</label>
-                      <input
-                        value={quotePhone}
-                        onChange={(e) => setQuotePhone(e.target.value)}
-                        placeholder="e.g. 024 000 0000"
-                        required
-                      />
-                    </div>
-                    <button className="btn btn-primary btn-block" type="submit">
-                      Request bulk quote
-                    </button>
-                  </form>
-                ) : (
-                  <button className="btn" onClick={() => setQuoteOpen(true)}>
-                    Need bulk? Request a quote
-                  </button>
-                )}
+                <button className="btn" onClick={() => setQuoteOpen(true)}>
+                  Need bulk? Request a quote
+                </button>
               </div>
             )}
           </div>
@@ -260,13 +204,17 @@ export default function ProductPage() {
             <h2>You may also need</h2>
           </div>
           <div className="grid">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {related.map((p, i) => (
+              <div key={p.id} className="card-enter" style={{ animationDelay: `${Math.min(i, 4) * 55}ms` }}>
+                <ProductCard product={p} />
+              </div>
             ))}
           </div>
         </section>
         <div className="sticky-spacer" />
       </main>
+
+      <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} product={product} />
 
       {!out && (
         <div className="sticky-buy">

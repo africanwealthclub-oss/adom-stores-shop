@@ -32,7 +32,7 @@ function TrackInner() {
       : -1;
 
   return (
-    <main className="wrap">
+    <main className="wrap" id="main">
       <h1 className="page-title">Track your order</h1>
       <p className="page-sub">
         Enter your order number (e.g. ADS-2026-1042) and see where your order is — no

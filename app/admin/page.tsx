@@ -33,6 +33,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
   const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
+  const [orderQuery, setOrderQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
 
   useEffect(() => {
     const load = () => {
@@ -60,6 +62,24 @@ export default function AdminPage() {
   const revenue = orders
     .filter((o) => o.status !== 'Cancelled')
     .reduce((n, o) => n + o.total, 0);
+  const todayCount = orders.filter((o) => {
+    const d = new Date(o.createdAt);
+    const now = new Date();
+    return d.toDateString() === now.toDateString();
+  }).length;
+  const avgOrder = orders.length > 0 ? Math.round(revenue / orders.length) : 0;
+  const statusCounts = ORDER_STAGES.map((s) => ({
+    stage: s,
+    count: orders.filter((o) => o.status === s).length,
+  }));
+  const cancelledCount = orders.filter((o) => o.status === 'Cancelled').length;
+  const maxStatus = Math.max(1, ...statusCounts.map((s) => s.count), cancelledCount);
+  const filteredOrders = orders.filter((o) => {
+    if (statusFilter !== 'All' && o.status !== statusFilter) return false;
+    const q = orderQuery.trim().toLowerCase();
+    if (q && !(o.number + ' ' + o.name + ' ' + o.phone).toLowerCase().includes(q)) return false;
+    return true;
+  });
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -74,7 +94,7 @@ export default function AdminPage() {
           <b>SAMPLE SHOP</b> — demo admin. No real shop data here.
         </div>
         <Header />
-        <main className="wrap">
+        <main className="wrap" id="main">
           <div className="panel login-box">
             <h1 className="page-title" style={{ marginTop: 0 }}>Shop admin</h1>
             <p className="page-sub">Demo login — the details are shown on this page.</p>
@@ -120,13 +140,64 @@ export default function AdminPage() {
         <b>SAMPLE SHOP</b> — demo admin (logged in as demo).
       </div>
       <Header />
-      <main className="wrap">
+      <main className="wrap" id="main">
         <h1 className="page-title">Adom Stores — admin</h1>
         <p className="page-sub">
           {orders.length} order(s) · {openOrders.length} still open ·{' '}
           {formatGHS(revenue)} in orders (sample data) · {quotes.length} bulk quote
           request(s)
         </p>
+
+        <div className="kpi-grid">
+          <div className="kpi-card">
+            <div className="kpi-label">Revenue (sample)</div>
+            <div className="kpi-value">{formatGHS(revenue)}</div>
+            <div className="kpi-sub">{orders.length} order(s) placed in this browser</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Open orders</div>
+            <div className="kpi-value">{openOrders.length}</div>
+            <div className="kpi-sub">Need packing or delivery</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Orders today</div>
+            <div className="kpi-value">{todayCount}</div>
+            <div className="kpi-sub">Average order {formatGHS(avgOrder)}</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Bulk quote requests</div>
+            <div className="kpi-value">{quotes.length}</div>
+            <div className="kpi-sub">Trade pricing to confirm</div>
+          </div>
+        </div>
+
+        <div className="panel" style={{ marginBottom: 16 }}>
+          <h2>Orders by status</h2>
+          <div className="chart">
+            {statusCounts.map((s) => (
+              <div className="chart-row" key={s.stage}>
+                <span>{s.stage}</span>
+                <span className="bar-track">
+                  <span
+                    className="bar-fill"
+                    style={{ display: 'block', width: `${Math.round((s.count / maxStatus) * 100)}%` }}
+                  />
+                </span>
+                <b>{s.count}</b>
+              </div>
+            ))}
+            <div className="chart-row">
+              <span>Cancelled</span>
+              <span className="bar-track">
+                <span
+                  className="bar-fill muted-bar"
+                  style={{ display: 'block', width: `${Math.round((cancelledCount / maxStatus) * 100)}%` }}
+                />
+              </span>
+              <b>{cancelledCount}</b>
+            </div>
+          </div>
+        </div>
 
         <div className="tabs">
           <button className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>
@@ -145,11 +216,46 @@ export default function AdminPage() {
 
         {tab === 'orders' && (
           <div className="panel">
+            <div className="admin-filters">
+              <div className="header-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  value={orderQuery}
+                  onChange={(e) => setOrderQuery(e.target.value)}
+                  placeholder="Search order number, name or phone…"
+                  aria-label="Search orders"
+                />
+              </div>
+              <label className="muted" style={{ fontSize: '0.88rem', fontWeight: 600 }} htmlFor="status-filter">
+                Status
+              </label>
+              <select
+                id="status-filter"
+                className="sort-select"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="All">All statuses</option>
+                {ORDER_STAGES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <span className="muted" style={{ fontSize: '0.88rem' }}>
+                {filteredOrders.length} of {orders.length} shown
+              </span>
+            </div>
             {orders.length === 0 ? (
               <p className="muted">
                 No orders yet in this browser. Place a demo order from the shop and it will
                 appear here — then you can move it through Received → Packed → Out for
                 delivery → Delivered.
+              </p>
+            ) : filteredOrders.length === 0 ? (
+              <p className="muted">
+                No orders match that filter. Clear the search or choose another status.
               </p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -165,7 +271,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders.map((o) => (
+                    {filteredOrders.map((o) => (
                       <tr key={o.id}>
                         <td>
                           <b>{o.number}</b>

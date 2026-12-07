@@ -16,8 +16,9 @@ export interface Product {
   description: string;
   specs: [string, string][];
   bulkQuote?: boolean; // building materials: trade pricing stays flexible
-  tile: string; // CSS gradient for the product tile (no external photos)
+  tile: string; // CSS gradient fallback behind the photo while it loads
   tileWord: string; // big faded word on the tile
+  photo: string; // real Pexels photo URL (verified HTTP 200)
 }
 
 export const SHOP_NAME = 'Adom Stores';
@@ -25,6 +26,11 @@ export const SHOP_CITY = 'Accra';
 export const SHOP_WHATSAPP = '233240000000'; // SAMPLE number
 export const SHOP_WHATSAPP_DISPLAY = '+233 24 000 0000';
 export const SHOP_ADDRESS = 'Osu, Accra (demo address)';
+
+export const PHOTOS = {
+  hero: 'https://images.pexels.com/photos/36392318/pexels-photo-36392318.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  market: 'https://images.pexels.com/photos/13571548/pexels-photo-13571548.jpeg?auto=compress&cs=tinysrgb&w=1200',
+} as const;
 
 export function formatGHS(n: number): string {
   return 'GH₵' + n.toLocaleString('en-GH');
@@ -53,6 +59,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#8a8f98,#5b6068)',
     tileWord: 'CEMENT',
+    photo: 'https://images.pexels.com/photos/29817952/pexels-photo-29817952.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'iron-rods-12mm',
@@ -75,6 +82,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#4a5568,#2d3748)',
     tileWord: 'STEEL',
+    photo: 'https://images.pexels.com/photos/5623179/pexels-photo-5623179.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'roofing-aluzinc',
@@ -97,6 +105,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#2b6cb0,#2c5282)',
     tileWord: 'ROOF',
+    photo: 'https://images.pexels.com/photos/904177/pexels-photo-904177.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'paint-emulsion-20l',
@@ -119,6 +128,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#d69e2e,#b7791f)',
     tileWord: 'PAINT',
+    photo: 'https://images.pexels.com/photos/1887946/pexels-photo-1887946.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'tiles-porcelain-60',
@@ -141,6 +151,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#718096,#4a5568)',
     tileWord: 'TILES',
+    photo: 'https://images.pexels.com/photos/7232913/pexels-photo-7232913.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'blocks-6inch',
@@ -163,6 +174,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#a0aec0,#718096)',
     tileWord: 'BLOCKS',
+    photo: 'https://images.pexels.com/photos/25643330/pexels-photo-25643330.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'pvc-pipes-4inch',
@@ -185,6 +197,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#38a169,#276749)',
     tileWord: 'PIPES',
+    photo: 'https://images.pexels.com/photos/1869493/pexels-photo-1869493.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'timber-2x4',
@@ -207,6 +220,7 @@ export const PRODUCTS: Product[] = [
     bulkQuote: true,
     tile: 'linear-gradient(135deg,#975a16,#744210)',
     tileWord: 'TIMBER',
+    photo: 'https://images.pexels.com/photos/12278592/pexels-photo-12278592.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   // ---- Fashion ----
   {
@@ -230,6 +244,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#c53030,#97266d)',
     tileWord: 'DRESS',
+    photo: 'https://images.pexels.com/photos/32652524/pexels-photo-32652524.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'kente-cloth-6yd',
@@ -252,6 +267,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#d69e2e,#9c4221)',
     tileWord: 'KENTE',
+    photo: 'https://images.pexels.com/photos/36773397/pexels-photo-36773397.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'leather-tote',
@@ -273,6 +289,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#744210,#553c1f)',
     tileWord: 'TOTE',
+    photo: 'https://images.pexels.com/photos/29359860/pexels-photo-29359860.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'african-print-shirt',
@@ -294,6 +311,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#2b6cb0,#2c5282)',
     tileWord: 'SHIRT',
+    photo: 'https://images.pexels.com/photos/34612319/pexels-photo-34612319.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'beaded-necklace-set',
@@ -316,6 +334,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#b7791f,#975a16)',
     tileWord: 'BEADS',
+    photo: 'https://images.pexels.com/photos/7862219/pexels-photo-7862219.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'block-heel-sandals',
@@ -337,6 +356,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#97266d,#702459)',
     tileWord: 'HEELS',
+    photo: 'https://images.pexels.com/photos/36581192/pexels-photo-36581192.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'smock-fugu',
@@ -358,6 +378,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#2f855a,#276749)',
     tileWord: 'SMOCK',
+    photo: 'https://images.pexels.com/photos/9310866/pexels-photo-9310866.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'ankara-fabric-6yd',
@@ -379,6 +400,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#c53030,#9b2c2c)',
     tileWord: 'ANKARA',
+    photo: 'https://images.pexels.com/photos/18478161/pexels-photo-18478161.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
 ];
 

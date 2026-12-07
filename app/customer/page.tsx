@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Header from '../../components/Header';
-import { ORDER_STAGES, formatGHS } from '../../lib/data';
+import { ORDER_STAGES, formatGHS, getProduct } from '../../lib/data';
 import { Order, cancelOrder, loadOrders } from '../../lib/store';
 
 export default function CustomerPage() {
@@ -22,7 +22,7 @@ export default function CustomerPage() {
         <b>SAMPLE SHOP</b> — demo customer view. Orders live in this browser only.
       </div>
       <Header />
-      <main className="wrap">
+      <main className="wrap" id="main">
         <h1 className="page-title">My orders</h1>
         <p className="page-sub">
           Orders you place in this browser appear here, with live tracking. In the real
@@ -64,12 +64,28 @@ export default function CustomerPage() {
                     {o.status}
                   </span>
                 </div>
-                <ul>
-                  {o.items.map((i) => (
-                    <li key={i.productId + i.variant}>
-                      {i.qty} × {i.name} ({i.variant}) — {formatGHS(i.price * i.qty)}
-                    </li>
-                  ))}
+                <ul style={{ listStyle: 'none', padding: 0 }}>
+                  {o.items.map((i) => {
+                    const p = getProduct(i.productId);
+                    return (
+                      <li
+                        key={i.productId + i.variant}
+                        style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}
+                      >
+                        {p && (
+                          <img
+                            src={p.photo}
+                            alt=""
+                            style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
+                            loading="lazy"
+                          />
+                        )}
+                        <span>
+                          {i.qty} × {i.name} ({i.variant}) — {formatGHS(i.price * i.qty)}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <p className="muted" style={{ margin: '4px 0' }}>
                   Total {formatGHS(o.total)} · {o.deliveryLabel} · {o.paymentLabel} ·{' '}
