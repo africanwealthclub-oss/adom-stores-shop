@@ -26,6 +26,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
   const [step, setStep] = useState<Step>('cart');
   const [placed, setPlaced] = useState<Order | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -35,6 +36,22 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
     closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      // Focus trap: keep Tab inside the drawer while it is open.
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -66,7 +83,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
   return (
     <>
       <div className="drawer-backdrop" onClick={handleClose} aria-hidden="true" />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
+      <aside className="drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-label="Shopping cart">
         <div className="drawer-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <LogoMark size={30} />

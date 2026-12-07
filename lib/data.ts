@@ -432,7 +432,7 @@ export const PRODUCTS: Product[] = [
     ],
     tile: 'linear-gradient(135deg,#276749,#1c4532)',
     tileWord: 'AGBADA',
-    photo: px(39634272),
+    photo: px(40624656), // FIXED v2: green agbada (man in green traditional agbada + cap); 39634272 is the Smock's photo2 only
   },
   {
     id: 'mens-short-smock',

@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Adom · Light */
+@theme static {
+  --color-brand: #1B5E3B;
+  --color-brand-dark: #134A2E;
+  --color-brand-deep: #0E3B22;
+  --color-brand-900: #082A17;
+  --color-brand-50: #EEF5EF;
+  --color-cream: #FAF7F2;
+  --color-ink: #1C1A17;
+  --color-muted: #5F594F;
+  --color-line: #E7DFD3;
+  --color-amber: #C9A227;
+  --color-amber-text: #7A5C00;
+  --color-danger: #B3261E;
+  --color-white: #FFFFFF;
+}

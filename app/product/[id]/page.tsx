@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '../../../components/Header';
@@ -34,6 +34,16 @@ export default function ProductPage() {
   const [wished, setWished] = useState(false);
   const [gallery, setGallery] = useState(0);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+  // Size-guide modal: close on Escape.
+  useEffect(() => {
+    if (!sizeGuideOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSizeGuideOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sizeGuideOpen]);
 
   const selectedVariant = variant || (product?.variants?.[0] ?? 'Standard');
   const related = useMemo(() => {

@@ -29,7 +29,7 @@ never put it in a plain coloured rectangle, never stretch or recolour it.
 <!-- Same paths, badge fill #FAF7F2, strokes #1B5E3B -->
 ```
 
-**Wordmark.** `Adom` + green full stop (`Adom.`), Inter ExtraBold (800),
+**Wordmark.** `Adom` + green full stop (`Adom.`), Syne ExtraBold (800),
 letter-spacing −0.02em. On dark surfaces the wordmark is cream with an amber
 `#E3C65C` full stop. The header shows the mark + `Adom` only — **never the full
 business name spelled out as header text**. The footer band carries the dark
@@ -68,14 +68,17 @@ Neutral scale (warm, tinted toward green): 50 `#FAF8F5`, 100 `#F3EFE8`,
 
 ## Typography
 
-**Inter throughout** (display + body, one family — Figma lock). Google Fonts via
-CSS `@import` in `globals.css`. Never `next/font/google`, never binary font files.
+**Syne (display) + Manrope (body/UI)** — the rebuild pairing (Dec 2026, Demo
+Rebuild Plan). Syne is the bold fashion-editorial display face; Manrope is the
+refined sans for body and UI. Google Fonts via CSS `@import` in `globals.css`:
+`https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap`.
+Never `next/font/google`, never binary font files.
 
-- Display / headings: Inter 800, tight tracking (−0.02 to −0.03em), line-height
+- Display / headings: Syne 700/800, tight tracking (−0.02 to −0.03em), line-height
   1.08–1.2. Hero is fluid: `clamp(1.9rem, 1.2rem + 3.2vw, 3rem)`.
-- Body: Inter 400/500, 16px, line-height 1.55.
-- Labels / eyebrows: Inter 700–800, 0.78rem, letter-spacing 0.07–0.08em, uppercase.
-- Prices: Inter 800, tabular figures where they stack (KPIs, totals).
+- Body: Manrope 400/500, 16px, line-height 1.55.
+- Labels / eyebrows: Manrope 700–800, 0.78rem, letter-spacing 0.07–0.08em, uppercase.
+- Prices: Manrope 800, tabular figures where they stack (KPIs, totals).
 - Sentence case for UI text. Uppercase only for rare, purposeful labels.
 
 ## Radius, shadow, spacing
@@ -130,5 +133,5 @@ a brand deck. Short sentences, plain verbs, prices up front.
 - Glow & Grace (salon): warm pink, serif display, booking calendar.
 - Mensah & Co (legal/accounting): navy `#0F2A44` + gold, Georgia display.
 - Adwoa's Kitchen (food): terracotta `#E96832` + deep green, ordering flow.
-- **Adom: deep green + white + cream, Inter only, photo-first product grid,
+- **Adom: deep green + white + cream, Syne + Manrope, photo-first product grid,
   plain-spoken value copy.** No serif, no pink, no navy, no terracotta.

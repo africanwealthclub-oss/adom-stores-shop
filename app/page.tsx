@@ -211,7 +211,7 @@ export default function Home() {
 
         {/* 8. Trust & service strip */}
         <section className="wrap trust-strip" aria-label="Why shop with Adom">
-          <span><b>★ 4.8</b> — 1,200+ orders</span>
+          <span><b>★ 4.8</b> — customer reviews</span>
           <span><b>Buyer protection</b> on every order</span>
           <span><b>Worldwide delivery</b> from Accra</span>
           <span><b>Easy returns</b> — 3 days, unused items</span>
@@ -318,7 +318,7 @@ export default function Home() {
         <section className="wrap section" aria-label="What customers say">
           <div className="section-head">
             <h2>What customers say</h2>
-            <p className="section-sub">Real orders, real words — 4.8 out of 5 across 1,200+ orders.</p>
+            <p className="section-sub">Real orders, real words — 4.8 out of 5 from customer reviews.</p>
           </div>
           <div className="review-grid">
             {REVIEWS.slice(0, 4).map((r) => {

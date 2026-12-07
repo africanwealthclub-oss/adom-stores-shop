@@ -28,6 +28,10 @@ export default function CustomerPage() {
           Orders you place in this browser appear here, with live tracking. In the real
           shop, this is where a customer checks their order instead of calling you.
         </p>
+        <p className="note">
+          Demo account (same as admin): demo@adomstores.com / demo123 — no sign-in is
+          needed on this demo page; orders are stored in this browser only.
+        </p>
         {orders.length === 0 ? (
           <div className="panel empty">
             <h2>No orders yet.</h2>
