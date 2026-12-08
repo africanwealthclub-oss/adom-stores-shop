@@ -1,139 +1,102 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import Header from '../../components/Header';
+import Footer from '../../components/Footer';
 import { ORDER_STAGES, formatGHS } from '../../lib/data';
-import { Order, getOrder } from '../../lib/store';
-
-function TrackInner() {
-  const searchParams = useSearchParams();
-  const [query, setQuery] = useState('');
-  const [order, setOrder] = useState<Order | null | undefined>(undefined);
-
-  useEffect(() => {
-    const q = searchParams.get('order');
-    if (q) {
-      setQuery(q);
-      setOrder(getOrder(q) ?? null);
-    }
-  }, [searchParams]);
-
-  function handleLookup(e: React.FormEvent) {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setOrder(getOrder(query) ?? null);
-  }
-
-  const stageIndex =
-    order && order.status !== 'Cancelled'
-      ? ORDER_STAGES.indexOf(order.status as (typeof ORDER_STAGES)[number])
-      : -1;
-
-  return (
-    <main className="wrap" id="main">
-      <h1 className="page-title">Track your order</h1>
-      <p className="page-sub">
-        Enter your order number (e.g. ADS-2026-1042) and see where your order is — no
-        need to call the shop.
-      </p>
-      <form onSubmit={handleLookup} style={{ display: 'flex', gap: 10, maxWidth: 520 }}>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ADS-2026-…"
-          style={{
-            flex: 1,
-            border: '1px solid var(--line)',
-            borderRadius: 9,
-            padding: '10px 12px',
-          }}
-          aria-label="Order number"
-        />
-        <button className="btn btn-primary" type="submit">
-          Track
-        </button>
-      </form>
-
-      {order === null && (
-        <div className="panel" style={{ marginTop: 18 }}>
-          <b>We could not find that order number.</b>
-          <p className="muted" style={{ margin: '6px 0 0' }}>
-            Check the number on your confirmation — it starts with ADS-2026. Orders in
-            this demo live in the same browser they were placed in.
-          </p>
-        </div>
-      )}
-
-      {order && order.status === 'Cancelled' && (
-        <div className="panel" style={{ marginTop: 18 }}>
-          <b>Order {order.number} was cancelled.</b>
-          <p className="muted" style={{ margin: '6px 0 0' }}>
-            If this was a mistake, WhatsApp the shop and we will help you place it again.
-          </p>
-        </div>
-      )}
-
-      {order && order.status !== 'Cancelled' && (
-        <div className="panel" style={{ marginTop: 18 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-            <div>
-              <b style={{ fontSize: '1.05rem' }}>{order.number}</b>
-              <p className="muted" style={{ margin: '4px 0 0' }}>
-                {order.name} · {order.items.length} item(s) · Total{' '}
-                {formatGHS(order.total)} · {order.deliveryLabel}
-              </p>
-            </div>
-            <span className="status-pill">{order.status}</span>
-          </div>
-          <ul className="timeline">
-            {ORDER_STAGES.map((stage, i) => {
-              const log = order.statusLog.find((s) => s.status === stage);
-              const done = i < stageIndex || (i === stageIndex && stage === order.status);
-              const isNow = i === stageIndex;
-              return (
-                <li key={stage} className={done || isNow ? 'done' : ''}>
-                  <span className="dot" />
-                  <b>{stage}</b>
-                  <span>
-                    {log
-                      ? new Date(log.at).toLocaleString('en-GH', {
-                          weekday: 'short',
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : isNow
-                        ? 'In progress'
-                        : 'Not yet reached'}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div style={{ marginTop: 8 }}>
-            <Link href="/customer" className="link-btn">
-              See all my orders →
-            </Link>
-          </div>
-        </div>
-      )}
-    </main>
-  );
-}
+import { getOrder, type Order } from '../../lib/store';
 
 export default function TrackPage() {
+  const [number, setNumber] = useState('');
+  const [order, setOrder] = useState<Order | undefined | null>(null);
+
+  useEffect(() => {
+    // Read ?order= from the URL on mount (client-only, no Suspense needed).
+    const o = new URLSearchParams(window.location.search).get('order');
+    if (o) {
+      setNumber(o);
+      setOrder(getOrder(o) ?? undefined);
+    }
+  }, []);
+
+  const lookUp = (e: React.FormEvent) => {
+    e.preventDefault();
+    setOrder(getOrder(number) ?? undefined);
+  };
+
+  const stageIndex = order ? ORDER_STAGES.indexOf(order.status as (typeof ORDER_STAGES)[number]) : -1;
+
   return (
     <>
-      <div className="sample-bar">
-        <b>SAMPLE SHOP</b> — demo order tracking.
-      </div>
       <Header />
-      <Suspense>
-        <TrackInner />
-      </Suspense>
+      <main id="main" className="wrap">
+        <h1 className="page-title">Track your order</h1>
+        <p className="page-sub">Enter your order number — it looks like ADS-2026-1234.</p>
+
+        <form onSubmit={lookUp} style={{ display: 'flex', gap: 8, maxWidth: 520 }}>
+          <div className="field" style={{ flex: 1, marginBottom: 0 }}>
+            <label htmlFor="track-no" className="sr-only">
+              Order number
+            </label>
+            <input
+              id="track-no"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="ADS-2026-…"
+              autoComplete="off"
+            />
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Track
+          </button>
+        </form>
+
+        {order === undefined && number.trim() !== '' && (
+          <div className="panel empty" style={{ marginTop: 16 }}>
+            <h2>No order with that number</h2>
+            <p>Check the number and try again — orders are saved in the browser they were placed from.</p>
+          </div>
+        )}
+
+        {order && (
+          <div className="panel" style={{ marginTop: 16 }}>
+            <h2>{order.number}</h2>
+            <p>
+              {order.name} · Total <b>{formatGHS(order.total)}</b> · {order.deliveryLabel}
+            </p>
+            <ol className="timeline">
+              {ORDER_STAGES.map((stage, i) => {
+                const done = i < stageIndex || order.status === 'Delivered';
+                const now = i === stageIndex && order.status !== 'Delivered';
+                const log = order.statusLog.find((l) => l.status === stage);
+                return (
+                  <li key={stage} className={done ? 'done' : now ? 'now' : ''}>
+                    <span className="dot" aria-hidden="true" />
+                    <b>{stage}</b>
+                    <span>
+                      {log
+                        ? new Date(log.at).toLocaleString('en-GH', { dateStyle: 'medium', timeStyle: 'short' })
+                        : now
+                          ? 'In progress'
+                          : 'Pending'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            {order.status === 'Cancelled' && (
+              <p style={{ color: 'var(--color-danger)', fontWeight: 700 }}>This order was cancelled.</p>
+            )}
+            <p style={{ marginTop: 12 }}>
+              <Link className="link-btn" href="/customer">
+                View in My orders
+              </Link>
+            </p>
+          </div>
+        )}
+      </main>
+      <Footer />
     </>
   );
 }

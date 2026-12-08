@@ -2,115 +2,83 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { cartCount, loadWishlist } from '../lib/store';
-import CartDrawer from './CartDrawer';
+import { useRouter } from 'next/navigation';
 import { Logo } from './Logo';
+import { IconBag, IconHeart, IconSearch } from './icons';
+import { cartCount, loadWishlist } from '../lib/store';
+import { CATEGORIES } from '../lib/data';
+import CartDrawer from './CartDrawer';
 
-const NAV = [
-  { label: 'New In', href: '/?filter=new' },
-  { label: 'Women', href: '/?filter=women' },
-  { label: 'Men', href: '/?filter=men' },
-  { label: 'Collections', href: '/#collections' },
-  { label: 'Fabrics', href: '/?filter=fabrics' },
-  { label: 'Sale', href: '/?filter=sale' },
-];
-
-export default function Header({ onSearch }: { onSearch?: (q: string) => void }) {
+export default function Header() {
+  const router = useRouter();
   const [count, setCount] = useState(0);
-  const [wishCount, setWishCount] = useState(0);
+  const [wishes, setWishes] = useState(0);
   const [bump, setBump] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [q, setQ] = useState('');
-  const pathname = usePathname();
-  const router = useRouter();
+
+  const refresh = () => {
+    setCount(cartCount());
+    setWishes(loadWishlist().length);
+  };
 
   useEffect(() => {
-    const update = () => {
-      setCount((prev) => {
-        const next = cartCount();
-        if (next > prev) {
-          setBump(true);
-          window.setTimeout(() => setBump(false), 450);
-        }
-        return next;
-      });
-      setWishCount(loadWishlist().length);
+    refresh();
+    const onStore = () => {
+      refresh();
+      setBump(true);
+      window.setTimeout(() => setBump(false), 400);
     };
-    update();
-    window.addEventListener('adom-store', update);
-    window.addEventListener('storage', update);
-    const openDrawer = () => setDrawerOpen(true);
-    window.addEventListener('adom-cart-open', openDrawer);
-    return () => {
-      window.removeEventListener('adom-store', update);
-      window.removeEventListener('storage', update);
-      window.removeEventListener('adom-cart-open', openDrawer);
-    };
+    window.addEventListener('adom-store', onStore);
+    return () => window.removeEventListener('adom-store', onStore);
   }, []);
 
-  function goFilter(filter: string) {
-    if (pathname === '/') {
-      window.dispatchEvent(new CustomEvent('adom-filter', { detail: filter }));
-      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      router.push('/?filter=' + filter);
-    }
-  }
+  const search = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(q.trim() ? `/?q=${encodeURIComponent(q.trim())}` : '/');
+  };
 
   return (
     <>
-      <div className="announce-bar" role="note">
-        Free delivery in Accra on orders over GH₵500 · New: The Ankara Edit · Pay on delivery
-      </div>
+      <div className="announce-bar">Free delivery in Accra on orders over GH₵300 · MoMo &amp; card accepted</div>
       <header className="site-header">
-        <div className="wrap header-inner">
+        <div className="wrap">
           <Link href="/" aria-label="Adom Stores — home">
             <Logo />
           </Link>
-          <nav className="header-nav" aria-label="Shop">
-            {NAV.map((n) => (
-              <button key={n.label} type="button" className="nav-link" onClick={() => goFilter(n.href.split('filter=')[1] ?? '')}>
-                {n.label}
-              </button>
+          <span className="sample-pill">SAMPLE</span>
+          <nav className="header-nav" aria-label="Categories">
+            {CATEGORIES.slice(0, 6).map((c) => (
+              <Link key={c} className="nav-link" href={`/?cat=${encodeURIComponent(c)}`}>
+                {c}
+              </Link>
             ))}
           </nav>
-          {pathname === '/' && (
-            <div className="header-search">
-              <span aria-hidden="true">⌕</span>
-              <input
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  onSearch?.(e.target.value);
-                }}
-                placeholder="Search dresses, Kente, smocks…"
-                aria-label="Search products"
-              />
-            </div>
-          )}
+          <form className="header-search" onSubmit={search} role="search">
+            <IconSearch size={16} />
+            <input
+              type="search"
+              placeholder="Search dresses, Kente, smocks…"
+              aria-label="Search products"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </form>
           <div className="header-icons">
-            <Link href="/customer" className="header-icon" aria-label="My orders and account">
-              Account
+            <Link className="header-icon" href="/customer" aria-label={`Wishlist, ${wishes} saved`}>
+              <IconHeart size={18} />
+              {wishes > 0 && <span className="wish-count">{wishes}</span>}
+              <span className="sr-only">Wishlist</span>
             </Link>
-            <button
-              type="button"
-              className="header-icon"
-              onClick={() => goFilter('wishlist')}
-              aria-label={`Wishlist, ${wishCount} item${wishCount === 1 ? '' : 's'}`}
-            >
-              ♥ {wishCount > 0 ? <span className="wish-count">{wishCount}</span> : null}
-            </button>
             <button
               type="button"
               className="cart-btn"
               onClick={() => setDrawerOpen(true)}
-              aria-label={`Open bag, ${count} item${count === 1 ? '' : 's'}`}
+              aria-label={`Open bag, ${count} items`}
             >
-              Bag{' '}
-              <span className={'cart-count' + (bump ? ' bump' : '')} aria-live="polite">
-                {count}
-              </span>
+              <IconBag size={16} />
+              Bag
+              <span className={`cart-count${bump ? ' bump' : ''}`}>{count}</span>
             </button>
           </div>
         </div>

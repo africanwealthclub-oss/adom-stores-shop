@@ -1,4 +1,4 @@
-// Cart + orders store (localStorage) — Adom Stores demo
+// Cart + orders store (localStorage) — Adom Stores demo.
 // Same-browser state shared by the public shop, /admin and /customer.
 import { SHOP_WHATSAPP } from './data';
 
@@ -37,9 +37,9 @@ export interface Order {
   statusLog: { status: OrderStatus; at: string }[];
 }
 
-const CART_KEY = 'adom-cart';
-const ORDERS_KEY = 'adom-orders';
-const WAITLIST_KEY = 'adom-waitlist';
+const CART_KEY = 'adom-cart-v2';
+const ORDERS_KEY = 'adom-orders-v2';
+const WISHLIST_KEY = 'adom-wishlist-v2';
 
 function read<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
@@ -128,20 +128,7 @@ export function cancelOrder(id: string) {
   advanceOrder(id, 'Cancelled');
 }
 
-// ---- Waitlist ----
-export function loadWaitlist(): string[] {
-  return read<string[]>(WAITLIST_KEY, []);
-}
-
-export function joinWaitlist(productId: string) {
-  const list = loadWaitlist();
-  if (!list.includes(productId)) list.push(productId);
-  write(WAITLIST_KEY, list);
-}
-
 // ---- Wishlist ----
-const WISHLIST_KEY = 'adom-wishlist';
-
 export function loadWishlist(): string[] {
   return read<string[]>(WISHLIST_KEY, []);
 }
