@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Header from '../../../components/Header';
@@ -12,13 +12,14 @@ import {
   REVIEWS,
   SIZE_GUIDE,
   formatGHS,
-  getProduct,
+  type Product,
 } from '../../../lib/data';
-import { addToCart, isWishlisted, toggleWishlist, waLink, productWaMessage } from '../../../lib/store';
+import { addToCart, isWishlisted, loadProducts, toggleWishlist, waLink, productWaMessage } from '../../../lib/store';
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const product = getProduct(params.id);
+  const [catalogue, setCatalogue] = useState<Product[]>(PRODUCTS);
+  const product = catalogue.find((p) => p.id === params.id);
   const [variant, setVariant] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState(0);
@@ -26,10 +27,18 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const [wished, setWished] = useState(product ? isWishlisted(product.id) : false);
   const [added, setAdded] = useState(false);
 
+  // Admin edits (add/edit/remove) live in localStorage — pick them up here.
+  useEffect(() => {
+    const refresh = () => setCatalogue(loadProducts());
+    refresh();
+    window.addEventListener('adom-store', refresh);
+    return () => window.removeEventListener('adom-store', refresh);
+  }, []);
+
   const related = useMemo(() => {
     if (!product) return [];
-    return PRODUCTS.filter((p) => p.id !== product.id && (p.category === product.category || p.designer === product.designer)).slice(0, 4);
-  }, [product]);
+    return catalogue.filter((p) => p.id !== product.id && (p.category === product.category || p.designer === product.designer)).slice(0, 4);
+  }, [product, catalogue]);
 
   const reviews = useMemo(() => {
     if (!product) return [];

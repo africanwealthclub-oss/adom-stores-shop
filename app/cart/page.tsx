@@ -25,7 +25,7 @@ export default function CartPage() {
       <Header />
       <main id="main" className="wrap">
         <h1 className="page-title">Checkout</h1>
-        <p className="page-sub">Demo checkout — no real payment is taken.</p>
+        <p className="page-sub">Checkout — no real payment is taken.</p>
 
         {placed ? (
           <div className="panel confirm-box">

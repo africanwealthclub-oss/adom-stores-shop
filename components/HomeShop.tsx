@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconArrowRight, IconShieldCheck, IconTruck, IconWallet, IconGeo } from './icons';
-import { CATEGORIES, CATEGORY_PHOTOS, PHOTOS, PRODUCTS, REVIEWS } from '../lib/data';
+import { CATEGORIES, CATEGORY_PHOTOS, PHOTOS, PRODUCTS, REVIEWS, type Product } from '../lib/data';
+import { loadProducts } from '../lib/store';
 import ProductCard from './ProductCard';
 
 const TRENDING_IDS = ['ankara-dress', 'kente-cloth', 'smock', 'headwrap'];
@@ -19,10 +20,19 @@ export default function HomeShop({
   const [cat, setCat] = useState<string>(initialCat);
   const [designer, setDesigner] = useState<string | null>(initialDesigner);
   const [query, setQuery] = useState(initialQuery);
+  const [catalogue, setCatalogue] = useState<Product[]>(PRODUCTS);
   const shopRef = useRef<HTMLDivElement>(null);
 
+  // Admin edits (add/edit/remove) live in localStorage — pick them up here.
+  useEffect(() => {
+    const refresh = () => setCatalogue(loadProducts());
+    refresh();
+    window.addEventListener('adom-store', refresh);
+    return () => window.removeEventListener('adom-store', refresh);
+  }, []);
+
   const filtered = useMemo(() => {
-    let list = PRODUCTS;
+    let list = catalogue;
     if (cat !== 'All') {
       if (cat === 'New') list = list.filter((p) => p.badge === 'New In');
       else if (cat === 'Kente') list = list.filter((p) => p.fabric === 'Kente' || p.category === 'Kente');
@@ -40,9 +50,9 @@ export default function HomeShop({
       );
     }
     return list;
-  }, [cat, designer, query]);
+  }, [cat, designer, query, catalogue]);
 
-  const trending = TRENDING_IDS.map((id) => PRODUCTS.find((p) => p.id === id)!).filter(Boolean);
+  const trending = TRENDING_IDS.map((id) => catalogue.find((p) => p.id === id)!).filter(Boolean);
 
   const pickCat = (c: string) => {
     setCat(c);

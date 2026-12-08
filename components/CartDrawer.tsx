@@ -2,17 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { formatGHS, getProduct, FREE_ACCRA_OVER } from '../lib/data';
-import { loadCart, updateCartQty, type CartItem } from '../lib/store';
+import { formatGHS } from '../lib/data';
+import { getMergedProduct, loadCart, loadSettings, updateCartQty, type CartItem } from '../lib/store';
 import { IconDash, IconPlus, IconX } from './icons';
 
 export default function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [freeOver, setFreeOver] = useState(() => loadSettings().freeAccraOver);
 
   useEffect(() => {
     if (!open) return;
     setItems(loadCart());
-    const onStore = () => setItems(loadCart());
+    setFreeOver(loadSettings().freeAccraOver);
+    const onStore = () => {
+      setItems(loadCart());
+      setFreeOver(loadSettings().freeAccraOver);
+    };
     window.addEventListener('adom-store', onStore);
     return () => window.removeEventListener('adom-store', onStore);
   }, [open ]);
@@ -29,10 +34,10 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
   if (!open) return null;
 
   const subtotal = items.reduce((n, i) => {
-    const p = getProduct(i.productId);
+    const p = getMergedProduct(i.productId);
     return n + (p ? p.price * i.qty : 0);
   }, 0);
-  const toFree = Math.max(0, FREE_ACCRA_OVER - subtotal);
+  const toFree = Math.max(0, freeOver - subtotal);
 
   return (
     <>
@@ -66,7 +71,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                 </p>
               )}
               {items.map((i) => {
-                const p = getProduct(i.productId);
+                const p = getMergedProduct(i.productId);
                 if (!p) return null;
                 return (
                   <div className="cart-item" key={i.productId + i.variant}>

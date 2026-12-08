@@ -76,16 +76,16 @@ export default function Footer() {
               <nav aria-label="About">
                 <Link href="/#story">Our story</Link>
                 <Link href="/#designers">Designers</Link>
-                <Link href="/admin">Shop admin (demo)</Link>
+                <Link href="/admin">Shop admin</Link>
               </nav>
             </div>
           </div>
           <div className="footer-base">
             <span>
-              <b>SAMPLE STORE</b> — demo built to show what a real boutique site can look like. Prices in GH₵.
+              <b>SAMPLE STORE</b> — a sample boutique. Prices in GH₵.
               No real orders, no real payments.
             </span>
-            <span>Adom Stores · Osu, Accra · Demo</span>
+            <span>Adom Stores · Osu, Accra</span>
           </div>
         </div>
       </footer>

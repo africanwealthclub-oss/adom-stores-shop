@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Adom Stores — Accra | African Fashion (SAMPLE)',
+  title: 'Adom Stores — Accra | African Fashion',
   description:
-    'Sample African fashion boutique demo: Ankara dresses, Kente, smocks, fabrics and accessories with prices in cedis, bag, MoMo checkout and order tracking. SAMPLE data only.',
+    'African fashion boutique: Ankara dresses, Kente, smocks, fabrics and accessories with prices in cedis, bag, MoMo checkout and order tracking.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

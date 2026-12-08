@@ -5,8 +5,8 @@ import Link from 'next/link';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import ProductCard from '../../components/ProductCard';
-import { PRODUCTS, formatGHS, getProduct } from '../../lib/data';
-import { loadOrders, loadWishlist, type Order } from '../../lib/store';
+import { formatGHS } from '../../lib/data';
+import { getMergedProduct, loadOrders, loadWishlist, type Order } from '../../lib/store';
 
 export default function CustomerPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -23,14 +23,14 @@ export default function CustomerPage() {
     return () => window.removeEventListener('adom-store', onStore);
   }, []);
 
-  const wishedProducts = wishes.map((id) => getProduct(id)).filter(Boolean);
+  const wishedProducts = wishes.map((id) => getMergedProduct(id)).filter(Boolean);
 
   return (
     <>
       <Header />
       <main id="main" className="wrap">
         <h1 className="page-title">My orders &amp; wishlist</h1>
-        <p className="page-sub">Saved in this browser — this is a demo, so there is no account to sign into.</p>
+        <p className="page-sub">Saved in this browser — there is no account to sign into.</p>
 
         <section aria-label="My orders">
           <div className="section-head">

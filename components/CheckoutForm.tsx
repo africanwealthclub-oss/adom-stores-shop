@@ -1,14 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   DELIVERY_OPTIONS,
-  FREE_ACCRA_OVER,
   PAYMENT_OPTIONS,
   formatGHS,
-  getProduct,
 } from '../lib/data';
-import { placeOrder, updateCartQty, type CartItem, type Order } from '../lib/store';
+import { getMergedProduct, loadSettings, placeOrder, updateCartQty, type CartItem, type Order, type ShopSettings } from '../lib/store';
 import { IconCheck } from './icons';
 
 const STEPS = ['Cart', 'Delivery', 'Payment', 'Confirm'];
@@ -27,23 +25,54 @@ export default function CheckoutForm({
   const [paymentId, setPaymentId] = useState<string>('momo');
   const [error, setError] = useState('');
   const [step, setStep] = useState(2); // 1 Cart done, 2 Delivery active
+  const [settings, setSettings] = useState<ShopSettings>(() => loadSettings());
+
+  // Admin settings (fees, payment methods) live in localStorage.
+  useEffect(() => {
+    const refresh = () => setSettings(loadSettings());
+    refresh();
+    window.addEventListener('adom-store', refresh);
+    return () => window.removeEventListener('adom-store', refresh);
+  }, []);
+
+  const deliveryOptions = DELIVERY_OPTIONS.map((d) =>
+    d.id === 'accra'
+      ? { ...d, fee: settings.accraFee }
+      : d.id === 'nationwide'
+        ? { ...d, fee: settings.nationwideFee }
+        : d,
+  );
+  const paymentOptions = PAYMENT_OPTIONS.filter(
+    (p) => settings.payments[p.id as keyof ShopSettings['payments']],
+  );
+
+  // If the admin switched off the selected payment method, fall back to the first enabled one.
+  useEffect(() => {
+    if (paymentOptions.length > 0 && !paymentOptions.some((p) => p.id === paymentId)) {
+      setPaymentId(paymentOptions[0].id);
+    }
+  }, [paymentOptions, paymentId]);
 
   const lines = useMemo(
     () =>
       items
-        .map((i) => ({ item: i, product: getProduct(i.productId) }))
-        .filter((x): x is { item: CartItem; product: NonNullable<ReturnType<typeof getProduct>> } => !!x.product),
+        .map((i) => ({ item: i, product: getMergedProduct(i.productId) }))
+        .filter((x): x is { item: CartItem; product: NonNullable<ReturnType<typeof getMergedProduct>> } => !!x.product),
     [items],
   );
   const subtotal = lines.reduce((n, l) => n + l.product.price * l.item.qty, 0);
-  const delivery = DELIVERY_OPTIONS.find((d) => d.id === deliveryId)!;
+  const delivery = deliveryOptions.find((d) => d.id === deliveryId)!;
   const deliveryFee =
-    deliveryId === 'accra' && subtotal >= FREE_ACCRA_OVER ? 0 : delivery.id === 'pickup' ? 0 : delivery.fee;
+    deliveryId === 'accra' && subtotal >= settings.freeAccraOver ? 0 : delivery.id === 'pickup' ? 0 : delivery.fee;
   const total = subtotal + deliveryFee;
-  const payment = PAYMENT_OPTIONS.find((p) => p.id === paymentId)!;
+  const payment = paymentOptions.find((p) => p.id === paymentId) ?? paymentOptions[0];
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!payment) {
+      setError('No payment method is switched on — the shop admin needs to switch one on first.');
+      return;
+    }
     if (!name.trim() || !phone.trim() || !address.trim()) {
       setError('Please fill in your name, phone number and delivery address.');
       return;
@@ -122,8 +151,8 @@ export default function CheckoutForm({
 
           <section className="panel" style={{ marginBottom: 16 }}>
             <h2>Delivery option</h2>
-            {DELIVERY_OPTIONS.map((d) => {
-              const fee = d.id === 'accra' && subtotal >= FREE_ACCRA_OVER ? 0 : d.fee;
+            {deliveryOptions.map((d) => {
+              const fee = d.id === 'accra' && subtotal >= settings.freeAccraOver ? 0 : d.fee;
               return (
                 <label key={d.id} className={`radio-card${deliveryId === d.id ? ' active' : ''}`}>
                   <input
@@ -135,9 +164,9 @@ export default function CheckoutForm({
                   <span>
                     <b>{d.label}</b>
                     <span>{d.detail}</span>
-                    {d.id === 'accra' && subtotal >= FREE_ACCRA_OVER && (
+                    {d.id === 'accra' && subtotal >= settings.freeAccraOver && (
                       <span style={{ display: 'block', color: 'var(--color-brand)', fontWeight: 700 }}>
-                        Free — your order is over {formatGHS(FREE_ACCRA_OVER)}
+                        Free — your order is over {formatGHS(settings.freeAccraOver)}
                       </span>
                     )}
                   </span>
@@ -149,8 +178,13 @@ export default function CheckoutForm({
 
           <section className="panel">
             <h2>Payment</h2>
+            {paymentOptions.length === 0 && (
+              <p className="note" role="alert">
+                All payment methods are switched off — the shop admin needs to switch one on.
+              </p>
+            )}
             <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(3, 1fr)' }}>
-              {PAYMENT_OPTIONS.map((p) => (
+              {paymentOptions.map((p) => (
                 <label key={p.id} className={`radio-card${paymentId === p.id ? ' active' : ''}`} style={{ marginBottom: 0, justifyContent: 'center' }}>
                   <input
                     type="radio"
@@ -169,7 +203,7 @@ export default function CheckoutForm({
               ))}
             </div>
             <p className="note" style={{ marginTop: 12 }}>
-              Demo checkout — no real payment is taken. Your order is saved in this browser so you can
+              No real payment is taken. Your order is saved in this browser so you can
               track it and see it in the shop admin.
             </p>
           </section>

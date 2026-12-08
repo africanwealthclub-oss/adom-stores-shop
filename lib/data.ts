@@ -33,9 +33,9 @@ export const SHOP_NAME = 'Adom Stores';
 export const SHOP_CITY = 'Accra';
 export const SHOP_WHATSAPP = '233240000000'; // SAMPLE number
 export const SHOP_WHATSAPP_DISPLAY = '+233 24 000 0000';
-export const SHOP_ADDRESS = 'Osu, Accra (demo address)';
-export const DEMO_EMAIL = 'demo@adomstores.com';
-export const DEMO_PASSWORD = 'demo123';
+export const SHOP_ADDRESS = 'Osu, Accra';
+export const ADMIN_EMAIL = 'admin@adomstores.com';
+export const ADMIN_PASSWORD = 'adom2026';
 
 const px = (id: number, w = 1200) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
